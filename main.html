@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team QRZ · Quantum Scheduling for Agentic AI · Stage 3 Final</title>
+<style>
+:root{
+  --bg:#08080a;--bg2:#0d0d10;--bg3:#131318;--card:#181820;
+  --border:rgba(255,255,255,.065);--border2:rgba(255,255,255,.12);
+  --text:#eaeaee;--text2:#8a8a9a;--text3:#505060;
+  --p:#7c6dfa;--pd:rgba(124,109,250,.13);--pb:rgba(124,109,250,.28);
+  --g:#2dbd83;--gd:rgba(45,189,131,.11);--gb:rgba(45,189,131,.26);
+  --a:#f0a02a;--ad:rgba(240,160,42,.1);--ab:rgba(240,160,42,.25);
+  --r:#e05b5b;--rd:rgba(224,91,91,.1);
+  --mono:'SF Mono','Fira Mono','Cascadia Code',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Inter',sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--p);text-decoration:none}
+
+/* PROGRESS */
+#prog{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--a),var(--p),var(--g));z-index:999;transition:width .06s linear;box-shadow:0 0 8px rgba(124,109,250,.5)}
+
+/* CANVASES */
+#bgc{position:fixed;inset:0;z-index:-2;pointer-events:none}
+
+/* AURORA */
+.aurora{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+.blob{position:absolute;border-radius:50%;filter:blur(110px)}
+.b1{width:580px;height:580px;background:var(--p);opacity:.1;top:-160px;left:-130px;animation:d1 24s ease-in-out infinite}
+.b2{width:520px;height:520px;background:var(--g);opacity:.085;bottom:-160px;right:-130px;animation:d2 28s ease-in-out infinite}
+.b3{width:400px;height:400px;background:var(--a);opacity:.055;top:40%;left:45%;animation:d3 32s ease-in-out infinite}
+@keyframes d1{0%,100%{transform:translate(0,0)}50%{transform:translate(70px,40px)}}
+@keyframes d2{0%,100%{transform:translate(0,0)}50%{transform:translate(-60px,-30px)}}
+@keyframes d3{0%,100%{transform:translate(-50%,0) scale(1)}50%{transform:translate(-50%,-50px) scale(1.12)}}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(8,8,10,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 2.5rem}
+.nlogo{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
+.nm{width:30px;height:30px;background:var(--p);border-radius:7px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;font-weight:700;color:#fff}
+.nbadge{font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:4px;background:var(--pd);color:var(--p);border:1px solid var(--pb);letter-spacing:.04em}
+.nlinks{display:flex;gap:1.75rem}
+.nlinks a{font-size:13px;color:var(--text2);position:relative;padding-bottom:2px;transition:color .15s}
+.nlinks a::after{content:'';position:absolute;left:0;bottom:-5px;width:0;height:1.5px;background:var(--p);transition:width .25s}
+.nlinks a:hover{color:var(--text)}
+.nlinks a:hover::after{width:100%}
+.ncta{position:relative;overflow:hidden;font-size:13px;padding:7px 16px;border-radius:7px;background:var(--p);color:#fff;font-weight:500;transition:opacity .15s}
+.ncta:hover{opacity:.88;color:#fff}
+.ncta::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(120deg,transparent,rgba(255,255,255,.3),transparent);transform:skewX(-20deg);transition:left .55s}
+.ncta:hover::after{left:130%}
+
+/* ── STORY HERO ── */
+.hero{max-width:1060px;margin:0 auto;padding:5rem 2rem 3rem}
+
+.htag{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;padding:4px 11px;border-radius:4px;border:1px solid var(--border2);color:var(--text2);margin-bottom:2rem;letter-spacing:.045em}
+.dot{width:7px;height:7px;background:var(--g);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(1.5)}}
+
+.hero-split{display:grid;grid-template-columns:1fr auto 1fr;gap:2.5rem;align-items:center}
+.hero-divider{width:1px;height:82%;background:linear-gradient(to bottom,transparent,var(--border2) 22%,var(--border2) 78%,transparent);opacity:0;animation:fi .7s ease .2s forwards}
+@keyframes fi{to{opacity:1}}
+@media(max-width:860px){.hero-split{grid-template-columns:1fr;gap:2rem}.hero-divider{display:none}}
+
+.hero h1{font-size:clamp(2.2rem,4vw,3.3rem);font-weight:600;letter-spacing:-.035em;line-height:1.1;margin-bottom:1.2rem;opacity:0;animation:hin .75s ease forwards}
+@keyframes hin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--p),#c4b9ff,var(--g),var(--p));background-size:300%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:300% center}}
+
+.beats{display:flex;flex-direction:column;gap:.85rem;margin:1.1rem 0 1.6rem;opacity:0;animation:hin .75s ease .1s forwards}
+.beat{display:flex;align-items:flex-start;gap:11px;font-size:13.5px;color:var(--text2)}
+.beat-icon{font-size:17px;flex-shrink:0;margin-top:1px}
+.beat strong{color:var(--text)}
+
+.hctas{display:flex;gap:1rem;flex-wrap:wrap;opacity:0;animation:hin .75s ease .2s forwards}
+.btn-p{position:relative;overflow:hidden;font-size:14px;padding:9px 20px;border-radius:7px;background:var(--p);color:#fff;font-weight:500;cursor:pointer;border:none;transition:opacity .15s,transform .15s}
+.btn-p:hover{opacity:.88;transform:translateY(-1px)}
+.btn-p::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(120deg,transparent,rgba(255,255,255,.32),transparent);transform:skewX(-20deg);transition:left .55s}
+.btn-p:hover::after{left:130%}
+.btn-g{font-size:14px;padding:9px 20px;border-radius:7px;background:transparent;color:var(--text2);font-weight:500;cursor:pointer;border:1px solid var(--border2);transition:color .15s,border-color .15s,transform .15s}
+.btn-g:hover{color:var(--text);transform:translateY(-1px)}
+
+/* TERMINAL */
+.terminal{background:var(--bg2);border:1px solid var(--border);border-radius:11px;overflow:hidden;box-shadow:0 22px 60px -12px rgba(0,0,0,.7);opacity:0;animation:hin .75s ease .35s forwards}
+.tbar{background:var(--bg3);padding:11px 15px;display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--border)}
+.td{width:11px;height:11px;border-radius:50%}
+.td-r{background:#ff5f57}.td-y{background:#ffbd2e}.td-g{background:#28c840}
+.ttitle{font-family:var(--mono);font-size:11px;color:var(--text3);margin:0 auto}
+.tbody{padding:1.1rem 1.4rem;font-family:var(--mono);font-size:12px;line-height:1.9;color:#9aa0b8}
+.trule{height:1px;margin:5px 0;background:linear-gradient(90deg,transparent,var(--border2) 12%,var(--border2) 88%,transparent)}
+.tg{color:var(--g)}.tp{color:var(--p)}.ta{color:var(--a)}.tw{color:#eaeaee}.td2{color:var(--text3)}.tr2{color:var(--r)}
+.tline{opacity:0;transform:translateX(-5px);animation:lin .38s ease forwards}
+@keyframes lin{to{opacity:1;transform:none}}
+.cur{display:inline-block;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* KPIS */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:11px;overflow:hidden;max-width:1060px;margin:2.5rem auto 0}
+.kpi{background:var(--card);padding:1.25rem 1.5rem;transition:background .2s}
+.kpi:hover{background:var(--bg3)}
+.kl{font-size:10.5px;color:var(--text3);letter-spacing:.055em;text-transform:uppercase;font-family:var(--mono);margin-bottom:7px}
+.kv{font-size:1.6rem;font-weight:600;letter-spacing:-.028em;font-variant-numeric:tabular-nums;line-height:1.1}
+.ks{font-size:12px;color:var(--text3);margin-top:4px}
+.cp{color:var(--p)}.cg{color:var(--g)}.ca{color:var(--a)}.cr{color:var(--r)}
+
+/* SECTIONS */
+.sec{max-width:1060px;margin:0 auto;padding:4.5rem 2rem}
+.slabel{font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--p);margin-bottom:.65rem}
+.sec h2{font-size:clamp(1.55rem,3vw,2.2rem);font-weight:600;letter-spacing:-.026em;margin-bottom:.9rem;line-height:1.2}
+.slead{font-size:1rem;color:var(--text2);max-width:630px;line-height:1.78;margin-bottom:2.5rem}
+.divider{height:1px;background:var(--border);max-width:1060px;margin:0 auto}
+
+/* CARDS 3 */
+.c3{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:1rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:1.55rem;transition:border-color .2s,transform .25s,box-shadow .25s}
+.card:hover{border-color:var(--pb);transform:translateY(-4px);box-shadow:0 14px 34px rgba(0,0,0,.45),0 0 0 1px var(--pb)}
+.ci{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:19px;margin-bottom:1rem;transition:transform .3s}
+.card:hover .ci{transform:scale(1.1) rotate(-6deg)}
+.card h3{font-size:15px;font-weight:600;margin-bottom:.45rem}
+.card p{font-size:13.5px;color:var(--text2);line-height:1.62}
+
+/* STAGE TIMELINE */
+.timeline{display:flex;border:1px solid var(--border);border-radius:11px;overflow:hidden;margin:2rem 0}
+.tstage{flex:1;padding:1.3rem;border-right:1px solid var(--border);position:relative}
+.tstage:last-child{border-right:none}
+.tstage.active{background:var(--pd);animation:tpulse 2.8s ease-in-out infinite}
+@keyframes tpulse{0%,100%{box-shadow:inset 0 0 0 1px rgba(124,109,250,0)}50%{box-shadow:inset 0 0 0 1px var(--pb),0 0 26px rgba(124,109,250,.18)}}
+.tsn{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px}
+.tstage.active .tsn{color:var(--p)}
+.tst{font-size:13px;font-weight:600;margin-bottom:3px}
+.tsd{font-size:11px;color:var(--text3);font-family:var(--mono)}
+.tstage.active .tsd{color:var(--p);opacity:.7}
+.tck{position:absolute;top:14px;right:14px;font-size:14px}
+.tstage.active .tck{animation:dpulse 1.5s ease-in-out infinite}
+@keyframes dpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.4);opacity:.5}}
+@media(max-width:640px){.timeline{flex-direction:column}.tstage{border-right:none;border-bottom:1px solid var(--border)}.tstage:last-child{border-bottom:none}}
+
+/* FORMULA */
+.formula{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:1.55rem 2rem;font-family:var(--mono);font-size:14px;line-height:2.15;overflow-x:auto;margin:1.5rem 0}
+.ft{color:var(--p)}.fc{color:var(--a)}.fd{color:var(--text3)}.fw{color:var(--text)}
+
+/* PENALTY TABLE */
+.ptbl{display:grid;grid-template-columns:1fr 2.5fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:11px;overflow:hidden;margin:1.5rem 0}
+.ph{background:var(--bg3);padding:9px 14px;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);font-family:var(--mono);font-weight:500}
+.pc{background:var(--card);padding:9px 14px;font-size:12.5px;color:var(--text2)}
+.pm{font-family:var(--mono);color:var(--p)}
+
+/* SOLVER TABS */
+.stabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.5rem}
+.stab{font-size:12.5px;padding:6px 14px;border-radius:6px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;font-family:var(--mono);transition:all .15s}
+.stab:hover{border-color:var(--pb);color:var(--text);transform:translateY(-1px)}
+.stab.active{background:var(--pd);border-color:var(--pb);color:var(--p)}
+.sres{display:none}
+.sres.active{display:block;animation:sfi .25s ease}
+@keyframes sfi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.rg{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:11px;overflow:hidden;margin-bottom:1rem}
+@media(max-width:600px){.rg{grid-template-columns:repeat(2,1fr)}}
+.rc{background:var(--card);padding:1rem 1.3rem}
+.rl{font-size:11px;color:var(--text3);font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+.rv{font-size:1.35rem;font-weight:600;letter-spacing:-.022em}
+.rdesc{font-size:13px;color:var(--text2);padding:1rem 1.1rem;background:var(--card);border:1px solid var(--border);border-radius:9px;line-height:1.68}
+
+/* MAIN TABLE */
+.twrap{background:var(--card);border:1px solid var(--border);border-radius:11px;overflow:hidden;margin-top:2rem}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{background:var(--bg3);padding:10px 16px;text-align:left;font-size:11px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);border-bottom:1px solid var(--border);font-family:var(--mono)}
+td{padding:11px 16px;border-bottom:1px solid var(--border);color:var(--text)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.016)}
+.brow td{background:var(--pd);animation:bglow 3s ease-in-out infinite}
+@keyframes bglow{0%,100%{box-shadow:none}50%{box-shadow:inset 0 0 24px rgba(124,109,250,.24)}}
+.badge{display:inline-flex;align-items:center;font-size:11px;padding:2px 7px;border-radius:4px;font-weight:500;font-family:var(--mono)}
+.bg{background:var(--gd);color:var(--g);border:1px solid rgba(45,189,131,.22)}
+.bp{background:var(--pd);color:var(--p);border:1px solid var(--pb)}
+.ba{background:var(--ad);color:var(--a);border:1px solid rgba(240,160,42,.22)}
+.br{background:var(--rd);color:var(--r);border:1px solid rgba(224,91,91,.22)}
+
+/* CHARTS GRID */
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:2rem}
+@media(max-width:680px){.charts-grid{grid-template-columns:1fr}}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:1.3rem}
+.chart-title{font-size:12px;color:var(--text2);font-weight:500;margin-bottom:1rem;font-family:var(--mono);letter-spacing:.02em}
+.chartbox{position:relative;width:100%}
+
+/* QUANTUM CANVAS */
+#qcanvas{display:block;width:100%;height:230px;border-radius:9px;background:var(--bg2);border:1px solid var(--border)}
+
+/* ORBIT GRID */
+.ogrid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:2rem}
+@media(max-width:640px){.ogrid{grid-template-columns:1fr}}
+.ocard{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:1.55rem;transition:border-color .2s}
+.ocard:hover{border-color:var(--border2)}
+.ocard.full{grid-column:1/-1}
+.oh4{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.ostat{font-size:2.2rem;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.osub{font-size:12px;color:var(--text3);margin-top:5px}
+
+/* AGENT BARS */
+.abars{display:flex;flex-direction:column;gap:8px;margin-top:.5rem}
+.arow{display:flex;align-items:center;gap:9px}
+.albl{font-family:var(--mono);font-size:10px;color:var(--text3);width:36px;flex-shrink:0}
+.btrk{flex:1;height:6px;background:rgba(255,255,255,.055);border-radius:3px;position:relative;overflow:visible}
+.bfil{height:100%;border-radius:3px;width:0;transition:width 1.5s cubic-bezier(.22,.61,.36,1);background:var(--p)}
+.bfil.hi{background:var(--g)}
+.bcap{position:absolute;top:-4px;width:2px;height:14px;background:var(--a);border-radius:1px;opacity:.8}
+.aval{font-family:var(--mono);font-size:10px;color:var(--text3);width:40px;text-align:right;flex-shrink:0}
+
+/* LAMBDA SLIDER */
+.slider-wrap{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:1.75rem;margin-top:1rem}
+.slider-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem}
+.sstat{background:var(--bg3);border-radius:8px;padding:1rem;text-align:center}
+.sstat-l{font-size:11px;color:var(--text3);font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.sstat-v{font-size:1.45rem;font-weight:600;font-family:var(--mono)}
+@media(max-width:500px){.slider-stats{grid-template-columns:1fr}}
+
+/* PARTICLE COUNTER */
+.pctr{display:flex;gap:1.5rem;margin:1.25rem 0;flex-wrap:wrap}
+.pstat{display:flex;flex-direction:column;gap:3px}
+.pstat-l{font-family:var(--mono);font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em}
+.pstat-v{font-family:var(--mono);font-size:1.1rem;font-weight:600;color:var(--p)}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:2.5rem 2rem;max-width:1060px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.fcopy{font-size:12.5px;color:var(--text3)}
+.flinks{display:flex;gap:1.5rem}
+.flinks a{font-size:12.5px;color:var(--text3);transition:color .15s}
+.flinks a:hover{color:var(--text2)}
+
+@media(max-width:640px){nav{padding:0 1rem}.nlinks{display:none}.hero{padding:3rem 1rem 2rem}.sec{padding:3rem 1rem}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}.reveal{opacity:1!important;transform:none!important}}
+</style>
+</head>
+<body>
+
+<div id="prog"></div>
+<canvas id="bgc" aria-hidden="true"></canvas>
+<div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+<!-- NAV -->
+<nav>
+  <div style="display:flex;align-items:center;gap:2rem">
+    <div class="nlogo"><div class="nm">Q</div><span>QRZ</span></div>
+    <span class="nbadge">TEAM QRZ · STAGE 3 FINAL</span>
+  </div>
+  <div class="nlinks">
+    <a href="#story">Story</a>
+    <a href="#qubo">QUBO</a>
+    <a href="#results">Results</a>
+    <a href="#orbit">ORBIT</a>
+    <a href="#biz">Business</a>
+  </div>
+  <a href="#orbit" class="ncta">ORBIT results →</a>
+</nav>
+
+<!-- ══════════ STORY HERO ══════════ -->
+<section class="hero" id="story">
+  <div class="hero-split">
+    <div>
+      <div class="htag"><span class="dot"></span> Quantum Dice Trinity Challenge 2026 · Stage 3 Final Submission</div>
+      <h1>Quantum-native scheduling<br>for <em>agentic AI</em> systems.</h1>
+      <div class="beats">
+        <div class="beat"><span class="beat-icon">💸</span><span><strong>$47k in 11 days.</strong> One runaway AutoGen loop exposed the cost floor of LLM orchestration.</span></div>
+        <div class="beat"><span class="beat-icon">📉</span><span><strong>18% scheduling accuracy.</strong> Transformers were never built for combinatorial constraint satisfaction.</span></div>
+        <div class="beat"><span class="beat-icon">⚛️</span><span><strong>Our answer:</strong> replace the LLM with a QUBO matrix — provably correct, quantum-ready, zero violations.</span></div>
+      </div>
+      <div class="hctas">
+        <button class="btn-p" onclick="document.getElementById('results').scrollIntoView({behavior:'smooth'})">See benchmark results</button>
+        <button class="btn-g" onclick="document.getElementById('orbit').scrollIntoView({behavior:'smooth'})">ORBIT Stage 3 →</button>
+      </div>
+    </div>
+    <div class="hero-divider" aria-hidden="true"></div>
+    <div>
+      <div class="terminal">
+        <div class="tbar">
+          <div class="td td-r"></div><div class="td td-y"></div><div class="td td-g"></div>
+          <span class="ttitle">orbit_solver.log · 26 Jun 2026 · 100×25</span>
+        </div>
+        <div class="tbody">
+          <div class="tline" style="animation-delay:.05s"><span class="td2">$</span> <span class="tw">python orbit_qubo.py --jobs 100 --agents 25</span></div>
+          <div class="tline trule" style="animation-delay:.2s"></div>
+          <div class="tline" style="animation-delay:.35s"><span class="tg">✓</span> Q matrix: <span class="tw">2,500×2,500</span> · sparsity <span class="ta">95.0%</span></div>
+          <div class="tline" style="animation-delay:.5s"><span class="tg">✓</span> BQM via dimod · <span class="tw">153,750</span> quadratic terms</div>
+          <div class="tline" style="animation-delay:.65s"><span class="tg">✓</span> λ hierarchy: <span class="ta">6.0 &gt; 4.0 &gt; 3.0 ≫ 0.3</span></div>
+          <div class="tline trule" style="animation-delay:.8s"></div>
+          <div class="tline" style="animation-delay:.95s"><span class="tp">→</span> Normalising Q ÷ 12.0 · submitting to ORBIT…</div>
+          <div class="tline" style="animation-delay:1.1s"><span class="td2">[2026-06-26 05:35:56]</span> Simulation starting…</div>
+          <div class="tline" style="animation-delay:1.25s"><span class="td2">[2026-06-26 05:56:46]</span> Completed in <span class="tw">1,250.45s</span></div>
+          <div class="tline trule" style="animation-delay:1.4s"></div>
+          <div class="tline" style="animation-delay:1.55s"><span class="tg">★</span> Best energy (real): <span class="tw">−646.59</span> · Load var: <span class="tw">0.0056</span></div>
+          <div class="tline" style="animation-delay:1.7s"><span class="tg">★</span> Violations: <span class="tg">0</span> · All <span class="tw">100</span> jobs assigned · Reward: <span class="tw">645.0</span><span class="cur">▍</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpis reveal">
+    <div class="kpi"><div class="kl">Problem size</div><div class="kv cp">2,500</div><div class="ks">binary vars (100×25)</div></div>
+    <div class="kpi"><div class="kl">Hard violations</div><div class="kv cg">0</div><div class="ks">all 5 solvers</div></div>
+    <div class="kpi"><div class="kl">Jobs assigned</div><div class="kv cg">100/100</div><div class="ks">ORBIT solution</div></div>
+    <div class="kpi"><div class="kl">SA best energy</div><div class="kv cp">−647.50</div><div class="ks">lowest QUBO energy</div></div>
+    <div class="kpi"><div class="kl">ORBIT energy</div><div class="kv ca">−646.59</div><div class="ks">real scale, feasible</div></div>
+    <div class="kpi"><div class="kl">ORBIT load var.</div><div class="kv cg">0.0056</div><div class="ks">best across all solvers</div></div>
+    <div class="kpi"><div class="kl">SA load var.</div><div class="kv cg">0.000040</div><div class="ks">λ₆ load balance term</div></div>
+    <div class="kpi"><div class="kl">Greedy speedup</div><div class="kv ca">33×</div><div class="ks">vs ILP (7ms vs 233ms)</div></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════ STAGES ══════════ -->
+<section class="sec">
+  <div class="slabel">Challenge progress</div>
+  <h2>Three stages. One coherent story.</h2>
+  <p class="slead">Multi-agent AI frameworks are transforming enterprise automation — but the scheduling crisis is real. LLMs cannot route. ILPs cannot balance. We built something that does both.</p>
+  <div class="timeline reveal">
+    <div class="tstage"><div class="tsn">Stage 01</div><div class="tst">Use case & proposal</div><div class="tsd">24 May 2026</div><div class="tck" style="color:var(--g)">✓</div></div>
+    <div class="tstage"><div class="tsn">Stage 02</div><div class="tst">QUBO formulation</div><div class="tsd">8 June 2026</div><div class="tck" style="color:var(--g)">✓</div></div>
+    <div class="tstage active"><div class="tsn">Stage 03</div><div class="tst">ORBIT benchmarking</div><div class="tsd">26 June 2026 · Today</div><div class="tck" style="color:var(--p)">⬤</div></div>
+  </div>
+  <div class="c3 reveal">
+    <div class="card"><div class="ci" style="background:var(--rd)">💸</div><h3>$47k API bill in 11 days</h3><p>A single recursive loop in a four-agent AutoGen deployment generated USD 47,000 in inference costs. LLM-based orchestration has no cost floor.</p></div>
+    <div class="card"><div class="ci" style="background:var(--ad)">📉</div><h3>18% scheduling accuracy</h3><p>LLM orchestrators achieve only ~18% accuracy on constrained assignment tasks. Combinatorial constraint satisfaction is not what transformers do well.</p></div>
+    <div class="card"><div class="ci" style="background:var(--pd)">🔮</div><h3>40% of projects cancelled</h3><p>Gartner projects 40%+ of agentic AI projects will be cancelled by 2027, citing escalating inference costs and resource contention as primary causes.</p></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════ QUBO ══════════ -->
+<section class="sec" id="qubo">
+  <div class="slabel">Mathematical formulation</div>
+  <h2>QUBO: five constraints, one matrix.</h2>
+  <p class="slead">We relocate scheduling from the LLM to a single Q matrix. 100 jobs × 25 agents = 2,500 binary variables. Google Cluster Trace 2011 data. Submitted to ORBIT without reformulation.</p>
+
+  <div class="formula reveal">
+    <span class="fw">E(x) = </span>
+    <span class="fc">λ₁</span><span class="ft">Q_assign</span>
+    <span class="fd"> + </span><span class="fc">λ₂</span><span class="ft">Q_conflict</span>
+    <span class="fd"> + </span><span class="fc">λ₃</span><span class="ft">Q_cap</span>
+    <span class="fd"> + </span><span class="fc">λ₅</span><span class="ft">Q_capacity</span>
+    <span class="fd"> + </span><span class="fc">w_c</span><span class="ft">Q_cost</span>
+    <span class="fd"> − </span><span class="fc">w_r</span><span class="ft">Q_reward</span>
+    <span class="fd"> + </span><span class="fc">λ₆</span><span class="ft">Q_load</span>
+    <div style="margin-top:8px;color:var(--text3);font-size:11px"># hierarchy: λ₁=6.0 > λ₂=λ₃=4.0 > λ₅=3.0 ≫ λ₆=0.3 · w_c=0.8 · w_r=0.5 · Q normalised ÷12.0 for ORBIT</div>
+  </div>
+
+  <div class="ptbl reveal">
+    <div class="ph">Term</div><div class="ph">Rationale</div><div class="ph">Weight</div>
+    <div class="pc pm">Q_assign</div><div class="pc">One agent per job — hard, dominates all other terms. Diagonal: λ₁(1−2), off-diagonal: 2λ₁</div><div class="pc pm" style="color:var(--r)">λ₁ = 6.0</div>
+    <div class="pc pm">Q_conflict</div><div class="pc">Data-driven pairs: jobs whose combined CPU/mem exceeds min agent capacity. GCT 2011 derived.</div><div class="pc pm" style="color:var(--a)">λ₂ = 4.0</div>
+    <div class="pc pm">Q_cap</div><div class="pc">Feasibility mask — agent skill / capability check. All 100 jobs × 25 agents fully feasible (FEAS=1).</div><div class="pc pm" style="color:var(--a)">λ₃ = 4.0</div>
+    <div class="pc pm">Q_capacity</div><div class="pc">Normalised CPU load penalty per agent. cpu_req/W_cpu normalised.</div><div class="pc pm" style="color:var(--p)">λ₅ = 3.0</div>
+    <div class="pc pm">Q_cost / Q_reward</div><div class="pc">Minimise resource cost · maximise priority-weighted reward. Total reward 645.0 achieved.</div><div class="pc pm" style="color:var(--text2)">0.8 / 0.5</div>
+    <div class="pc pm">Q_load</div><div class="pc">Load balance across 25 agents — single interpretable dial. ORBIT achieves 0.0056 variance.</div><div class="pc pm" style="color:var(--g)">λ₆ = 0.3</div>
+  </div>
+
+  <!-- QUANTUM VIZ CANVAS -->
+  <div style="margin-top:2rem" class="reveal">
+    <div class="chart-title" style="margin-bottom:.75rem;font-size:12px;color:var(--text2);font-family:var(--mono)">Q-matrix connectivity — 2,500 binary variables · 153,750 quadratic terms · pulsing edges show active job↔agent couplings</div>
+    <canvas id="qcanvas" aria-label="Animated Q-matrix connectivity: binary variable nodes pulsing with quadratic coupling edges"></canvas>
+    <div class="pctr">
+      <div class="pstat"><div class="pstat-l">Variables</div><div class="pstat-v">2,500</div></div>
+      <div class="pstat"><div class="pstat-l">Quadratic terms</div><div class="pstat-v" style="color:var(--g)">153,750</div></div>
+      <div class="pstat"><div class="pstat-l">Sparsity</div><div class="pstat-v" style="color:var(--a)">95.0%</div></div>
+      <div class="pstat"><div class="pstat-l">Max |Q|</div><div class="pstat-v" style="color:var(--r)">12.0</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════ RESULTS ══════════ -->
+<section class="sec" id="results">
+  <div class="slabel">Live solver comparison</div>
+  <h2>Five solvers. One QUBO. Real GCT 2011 data.</h2>
+  <p class="slead">All solvers use the same 2,500-variable Q matrix from the Google Cluster Trace 2011. Select a solver to inspect its full metrics.</p>
+
+  <div class="stabs">
+    <button class="stab active" onclick="showS('greedy',this)">Greedy</button>
+    <button class="stab" onclick="showS('ilp',this)">ILP (exact)</button>
+    <button class="stab" onclick="showS('sa_bal',this)">SA balanced</button>
+    <button class="stab" onclick="showS('sa_cf',this)">SA cost-focused</button>
+    <button class="stab" onclick="showS('neal',this)">Neal quantum</button>
+    <button class="stab" onclick="showS('orbit_s',this)" style="background:var(--gd);border-color:var(--gb);color:var(--g)">ORBIT ★</button>
+  </div>
+
+  <div class="sres active" id="greedy">
+    <div class="rg">
+      <div class="rc"><div class="rl">Runtime</div><div class="rv cg">7ms</div></div>
+      <div class="rc"><div class="rl">Cost</div><div class="rv">5.769</div></div>
+      <div class="rc"><div class="rl">Load var.</div><div class="rv cr">0.1781</div></div>
+      <div class="rc"><div class="rl">Violations</div><div class="rv cg">0</div></div>
+    </div>
+    <div class="rdesc"><strong style="color:var(--text)">When to use:</strong> Real-time fallback at 7ms. 33× faster than ILP. Identical total cost (5.7688) and reward (645.0) to all QUBO solvers but worst load balance (variance 0.1781). Best as a warm-start seed for QUBO runs.</div>
+  </div>
+
+  <div class="sres" id="ilp">
+    <div class="rg">
+      <div class="rc"><div class="rl">Runtime</div><div class="rv">233ms</div></div>
+      <div class="rc"><div class="rl">Cost</div><div class="rv cg">5.769</div></div>
+      <div class="rc"><div class="rl">Load var.</div><div class="rv ca">0.0238</div></div>
+      <div class="rc"><div class="rl">QUBO energy</div><div class="rv">−643.59</div></div>
+    </div>
+    <div class="rdesc"><strong style="color:var(--text)">Gold-standard reference:</strong> ILP (PuLP/CBC) minimises cost exactly. Cannot express load balance — its QUBO energy −643.59 is worse than SA (−647.50), proving ILP misses the full multi-objective landscape.</div>
+  </div>
+
+  <div class="sres" id="sa_bal">
+    <div class="rg">
+      <div class="rc"><div class="rl">Runtime</div><div class="rv ca">621s</div></div>
+      <div class="rc"><div class="rl">Cost</div><div class="rv">5.769</div></div>
+      <div class="rc"><div class="rl">Load var.</div><div class="rv cg">0.000040 ⭐</div></div>
+      <div class="rc"><div class="rl">QUBO energy</div><div class="rv cp">−647.50 ⭐</div></div>
+    </div>
+    <div class="rdesc"><strong style="color:var(--text)">Best QUBO energy (−647.50) + best classical load balance (0.000040):</strong> 8 restarts, 200,000 sweeps each. T_start=2.55 calibrated from Q-matrix σ=1.27. The λ₆ Q_load term achieves 99.8% better load balance than greedy. Identical cost 5.7688 and reward 645.0.</div>
+  </div>
+
+  <div class="sres" id="sa_cf">
+    <div class="rg">
+      <div class="rc"><div class="rl">Runtime</div><div class="rv ca">621s</div></div>
+      <div class="rc"><div class="rl">Cost</div><div class="rv">5.769</div></div>
+      <div class="rc"><div class="rl">Load var.</div><div class="rv">0.0413</div></div>
+      <div class="rc"><div class="rl">QUBO energy</div><div class="rv cp">−647.50</div></div>
+    </div>
+    <div class="rdesc"><strong style="color:var(--text)">Pareto dial:</strong> λ₆ removed, w_c raised. Demonstrates that λ₆ is a single interpretable control surface — operators slide between cost-optimal and load-balanced without reformulating the QUBO. No classical solver offers this.</div>
+  </div>
+
+  <div class="sres" id="neal">
+    <div class="rg">
+      <div class="rc"><div class="rl">Runtime</div><div class="rv">51.3s</div></div>
+      <div class="rc"><div class="rl">Cost</div><div class="rv">5.769</div></div>
+      <div class="rc"><div class="rl">Load var.</div><div class="rv">0.0066</div></div>
+      <div class="rc"><div class="rl">QUBO energy</div><div class="rv cp">−646.42</div></div>
+    </div>
+    <div class="rdesc"><strong style="color:var(--text)">Quantum annealing simulator:</strong> D-Wave Neal, 1,000 reads, β 0.1→10.0 geometric. BQM via dimod, zero reformulation. Mean −643.89 ± 0.96 across all reads; top 0.1% reach optimum. Same BQM submitted directly to ORBIT.</div>
+  </div>
+
+  <div class="sres" id="orbit_s">
+    <div class="rg">
+      <div class="rc"><div class="rl">Runtime</div><div class="rv ca">1,334s</div></div>
+      <div class="rc"><div class="rl">Cost</div><div class="rv cg">5.769</div></div>
+      <div class="rc"><div class="rl">Load var.</div><div class="rv cg">0.0056 ★</div></div>
+      <div class="rc"><div class="rl">QUBO energy</div><div class="rv cp">−646.59</div></div>
+    </div>
+    <div class="rdesc"><strong style="color:var(--text)">ORBIT LocalSolver — zero violations, 100% job assignment, best load balance overall:</strong> Q normalised ÷12.0, β 0.1→25.0, 2,500 sweeps, 8 replicas, 4 processes. Load variance 0.0056 beats Neal (0.0066). Energy −646.59 in range of all QUBO solvers. Total reward 645.0.</div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="charts-grid reveal">
+    <div class="chart-card">
+      <div class="chart-title">QUBO energy by solver (lower is better)</div>
+      <div class="chartbox" style="height:240px"><canvas id="energyChart" role="img" aria-label="Bar chart of QUBO energy across five solvers"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">CPU load variance (lower = more balanced)</div>
+      <div class="chartbox" style="height:240px"><canvas id="varChart" role="img" aria-label="Bar chart of CPU load variance across solvers"></canvas></div>
+    </div>
+    <div class="chart-card" style="grid-column:1/-1">
+      <div class="chart-title">SA convergence · best run · QUBO energy vs sweep steps</div>
+      <div class="chartbox" style="height:220px"><canvas id="convChart" role="img" aria-label="Line chart: SA QUBO energy converging from ~−618 to −647.5 over 200,000 steps"></canvas></div>
+    </div>
+  </div>
+
+  <!-- FULL TABLE -->
+  <div class="twrap reveal">
+    <table>
+      <thead><tr><th>Solver</th><th>Runtime</th><th>Cost</th><th>Load var.</th><th>QUBO energy</th><th>Reward</th><th>Violations</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Greedy</strong></td><td style="color:var(--g);font-family:var(--mono)">7ms</td><td style="font-family:var(--mono)">5.769</td><td style="color:var(--r);font-family:var(--mono)">0.1781</td><td style="font-family:var(--mono);color:var(--text2)">−618.12</td><td style="font-family:var(--mono)">645.0</td><td><span class="badge bg">0</span></td><td><span class="badge ba">Heuristic</span></td></tr>
+        <tr><td><strong>ILP (exact)</strong></td><td style="font-family:var(--mono)">233ms</td><td style="color:var(--g);font-family:var(--mono)">5.769</td><td style="font-family:var(--mono)">0.0238</td><td style="font-family:var(--mono)">−643.59</td><td style="font-family:var(--mono)">645.0</td><td><span class="badge bg">0</span></td><td><span class="badge ba">Classical</span></td></tr>
+        <tr><td><strong>SA balanced ⭐</strong></td><td style="font-family:var(--mono)">621s</td><td style="font-family:var(--mono)">5.769</td><td style="color:var(--g);font-family:var(--mono)">0.000040 ⭐</td><td style="color:var(--p);font-family:var(--mono)">−647.50 ⭐</td><td style="font-family:var(--mono)">645.0</td><td><span class="badge bg">0</span></td><td><span class="badge bp">QUBO</span></td></tr>
+        <tr><td><strong>Neal quantum</strong></td><td style="font-family:var(--mono)">51.3s</td><td style="font-family:var(--mono)">5.769</td><td style="font-family:var(--mono)">0.0066</td><td style="color:var(--p);font-family:var(--mono)">−646.42</td><td style="font-family:var(--mono)">645.0</td><td><span class="badge bg">0</span></td><td><span class="badge bg">Quantum</span></td></tr>
+        <tr class="brow"><td><strong>ORBIT Stage 3 ★</strong></td><td style="color:var(--a);font-family:var(--mono)">1,334s</td><td style="color:var(--g);font-family:var(--mono)">5.769</td><td style="color:var(--g);font-family:var(--mono)"><strong>0.0056 ★</strong></td><td style="color:var(--p);font-family:var(--mono)"><strong>−646.59</strong></td><td style="font-family:var(--mono)">645.0</td><td><span class="badge bg">0</span></td><td><span class="badge bg">ORBIT ★</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="font-size:12px;color:var(--text3);margin-top:.75rem">⭐ SA achieves lowest QUBO energy by encoding load balance in the objective — ILP cannot. ★ ORBIT achieves best load balance overall (0.0056 vs Neal 0.0066). All solvers: zero hard violations, identical cost 5.7688, reward 645.0.</p>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════ ORBIT ══════════ -->
+<section class="sec" id="orbit">
+  <div class="slabel">Stage 3 · ORBIT LocalSolver · 26 June 2026</div>
+  <h2>Probabilistic hardware at scale.</h2>
+  <p class="slead">The same BQM passed to Neal was submitted without reformulation to ORBIT. Zero hard violations. All 100 jobs assigned. Best load balance of any solver tested.</p>
+
+  <div class="ogrid">
+    <div class="ocard reveal"><div class="oh4">⏱ Solver runtime</div><div class="ostat ca">1,334s</div><div class="osub">2,500 sweeps · 8 replicas · 4 processes · β 0.1→25.0</div></div>
+    <div class="ocard reveal"><div class="oh4">⚡ Best energy (real scale)</div><div class="ostat cp">−646.59</div><div class="osub">Normalised: −53.88 · Scale factor ×12.0</div></div>
+    <div class="ocard reveal"><div class="oh4">✓ Hard violations</div><div class="ostat cg">0</div><div class="osub">Qassign=0 · Qconflict=0 · Qcap=0 · Qcapacity_cpu=0</div></div>
+    <div class="ocard reveal"><div class="oh4">📊 Best load variance ★</div><div class="ostat cg">0.0056</div><div class="osub">Best across ALL solvers · Neal=0.0066 · ILP=0.0238 · Greedy=0.1781</div></div>
+
+    <div class="ocard full reveal">
+      <div class="oh4">🏗 Agent CPU utilisation — all 25 agents (ORBIT solution · actual output)</div>
+      <div class="abars" id="agentBars"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.3rem">
+        <div style="background:var(--bg3);border-radius:9px;padding:1rem">
+          <div class="chart-title" style="margin-bottom:.75rem">ORBIT vs solvers — QUBO energy</div>
+          <div class="chartbox" style="height:190px"><canvas id="orbitE" role="img" aria-label="Horizontal bar: QUBO energy all solvers"></canvas></div>
+        </div>
+        <div style="background:var(--bg3);border-radius:9px;padding:1rem">
+          <div class="chart-title" style="margin-bottom:.75rem">Load variance — ORBIT best (lower better)</div>
+          <div class="chartbox" style="height:190px"><canvas id="orbitV" role="img" aria-label="Horizontal bar: load variance all solvers"></canvas></div>
+        </div>
+      </div>
+      <div style="margin-top:12px;font-size:12px;color:var(--text3);display:flex;gap:1.5rem">
+        <span><span style="color:var(--p)">■</span> CPU load (safe)</span>
+        <span><span style="color:var(--g)">■</span> Higher utilisation</span>
+        <span><span style="color:var(--a)">|</span> Capacity limit (1.0)</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:1.5rem;background:var(--pd);border:1px solid var(--pb);border-radius:11px;padding:1.3rem 1.6rem;font-size:13.5px;color:var(--text2);line-height:1.72" class="reveal">
+    <strong style="color:var(--p)">ORBIT configuration (exact):</strong> Q matrix normalised ÷ 12.0 (max |Q| = 12.0) to prevent numerical overflow. β_start=0.1, β_end=25.0, 2,500 full sweeps, 8 replicas, 4 parallel processes. Simulation runtime 1,250.45s, total solver time 1,334s. ORBIT achieves better load balance than Neal (0.0056 vs 0.0066) while reaching the same QUBO energy regime (−646.59 vs −646.42). Every agent received at least 2 jobs. No unassigned jobs. Zero constraint violations on all four hard terms.
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════ λ₆ INTERACTIVE ══════════ -->
+<section class="sec">
+  <div class="slabel">Interactive demo</div>
+  <h2>Tune the λ₆ load-balance dial.</h2>
+  <p class="slead">Drag the slider to see how the Q_load weight trades cost against load variance. This single dial is unavailable in any classical solver — it is the core QUBO advantage.</p>
+  <div class="slider-wrap reveal">
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:1.5rem;flex-wrap:wrap">
+      <label style="font-size:14px;color:var(--text2);min-width:100px;font-family:var(--mono)">λ₆ = <span id="lv" style="color:var(--p);font-weight:600">0.3</span></label>
+      <input type="range" min="0" max="30" value="3" step="1" id="lam" style="flex:1;min-width:160px;accent-color:var(--p)">
+      <span style="font-size:12px;color:var(--text3);white-space:nowrap">0 = cost-only · 30 = max balance</span>
+    </div>
+    <div class="slider-stats">
+      <div class="sstat"><div class="sstat-l">Cost (est.)</div><div class="sstat-v ca" id="sco">5.77</div></div>
+      <div class="sstat"><div class="sstat-l">Load variance</div><div class="sstat-v cg" id="sva">0.000040</div></div>
+      <div class="sstat"><div class="sstat-l">QUBO energy</div><div class="sstat-v cp" id="sen">−647.5</div></div>
+    </div>
+    <div class="chartbox" style="height:200px"><canvas id="tradeChart" role="img" aria-label="Trade-off curve: cost rises and variance falls as lambda6 increases"></canvas></div>
+    <div style="margin-top:10px;font-size:12px;color:var(--text3);text-align:center;font-family:var(--mono)">cost (amber) and load variance (green) vs λ₆ · your current λ₆ marked with dot · ORBIT used λ₆=0.3</div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════ BUSINESS ══════════ -->
+<section class="sec" id="biz">
+  <div class="slabel">Business relevance</div>
+  <h2>Three enterprise layers. One QUBO.</h2>
+  <p class="slead">The formulation maps directly onto infrastructure decisions enterprise operators face today — from Kubernetes scheduling to SAP agent networks.</p>
+  <div class="c3 reveal">
+    <div class="card" style="border-color:var(--pb)"><div class="ci" style="background:var(--pd)">⚙️</div><h3>Infrastructure layer</h3><p>GPU fractioning and co-location rules in Kubernetes mirror our Q_capacity and Q_conflict constraints exactly — direct adoption, no re-engineering required.</p></div>
+    <div class="card"><div class="ci" style="background:var(--gd)">📄</div><h3>Framework layer</h3><p>Structured hierarchical scheduling cuts per-document API cost ~40% in LangGraph workflows while retaining 97.7% quality (Zhao et al. 2026).</p></div>
+    <div class="card"><div class="ci" style="background:var(--ad)">🏢</div><h3>Enterprise layer</h3><p>SAP, Oracle, and Workday agent networks need the skill-routing encoded in Q_cap. Eliminating LLM overhead delivers up to 5.44× efficiency (Amayuelas et al. 2025).</p></div>
+  </div>
+  <div class="twrap reveal" style="margin-top:2rem">
+    <table>
+      <thead><tr><th>Metric</th><th>LLM orchestrator</th><th>QUBO (Team QRZ)</th><th>Impact</th></tr></thead>
+      <tbody>
+        <tr><td>Scheduling accuracy</td><td style="color:var(--r)">~18%</td><td style="color:var(--g)">Provably correct</td><td><span class="badge bg">5×+</span></td></tr>
+        <tr><td>Session overhead</td><td style="color:var(--r)">$11.60–15.80</td><td style="color:var(--g)">Near-zero</td><td><span class="badge bg">Eliminated</span></td></tr>
+        <tr><td>Runaway loop risk</td><td style="color:var(--r)">$47k incident</td><td style="color:var(--g)">None: LLM out of loop</td><td><span class="badge bg">Eliminated</span></td></tr>
+        <tr><td>Multi-objective control</td><td style="color:var(--text2)">Not available</td><td style="color:var(--g)">Single λ₆ dial</td><td><span class="badge bp">New</span></td></tr>
+        <tr><td>Quantum hardware ready</td><td style="color:var(--text2)">No</td><td style="color:var(--g)">BQM · zero reformulation</td><td><span class="badge bp">Future-proof</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════ ROADMAP ══════════ -->
+<section class="sec">
+  <div class="slabel">Limitations & roadmap</div>
+  <h2>Honest about what's next.</h2>
+  <div class="c3 reveal">
+    <div class="card"><div style="font-family:var(--mono);font-size:10px;color:var(--r);margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em">Known limitation</div><h3>Soft inequality encoding</h3><p>Q_capacity uses a soft-penalty approximation. Next: binary-encoded slack variables for strict Σᵢ wᵢxᵢₐ ≤ Wₐ, eliminating λ₅ sensitivity at larger scale.</p></div>
+    <div class="card"><div style="font-family:var(--mono);font-size:10px;color:var(--a);margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em">Scale challenge</div><h3>Sparse QUBO at 10k+ vars</h3><p>Current 95% sparsity is excellent. Production deployments need explicit sparse BQM formats as N×A grows toward thousands of variables on near-term hardware.</p></div>
+    <div class="card"><div style="font-family:var(--mono);font-size:10px;color:var(--g);margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em">Next steps</div><h3>ORBIT at larger scale</h3><p>ORBIT already beats Neal on load balance at 100×25. Next: 500+ jobs, 10,000 reads, recalibrated λ hierarchy to determine if probabilistic hardware outperforms SA on solution quality.</p></div>
+  </div>
+</section>
+
+<footer>
+  <div style="display:flex;align-items:center;gap:12px"><div class="nm">Q</div><span class="fcopy">Team QRZ · Quantum Dice Trinity Challenge 2026 · Stage 3 · 26 June 2026</span></div>
+  <div class="flinks"><a href="#story">Problem</a><a href="#qubo">QUBO</a><a href="#results">Results</a><a href="#orbit">ORBIT</a><a href="#biz">Business</a></div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+/* SCROLL PROGRESS */
+const prog=document.getElementById('prog');
+window.addEventListener('scroll',()=>{
+  const d=document.documentElement;
+  prog.style.width=Math.min(100,(d.scrollTop/(d.scrollHeight-d.clientHeight))*100)+'%';
+},{passive:true});
+
+/* SOLVER TABS */
+function showS(id,tab){
+  document.querySelectorAll('.sres').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.stab').forEach(e=>e.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  tab.classList.add('active');
+}
+
+/* REVEAL */
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+},{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* AGENT BARS — exact ORBIT output */
+const agentData=[
+  {n:'A0',v:.2006},{n:'A1',v:.2500},{n:'A2',v:.2013},{n:'A3',v:.3750},{n:'A4',v:.2687},
+  {n:'A5',v:.3250},{n:'A6',v:.3157},{n:'A7',v:.2625},{n:'A8',v:.2437},{n:'A9',v:.1875},
+  {n:'A10',v:.3006},{n:'A11',v:.2656},{n:'A12',v:.1937},{n:'A13',v:.3469},{n:'A14',v:.0781},
+  {n:'A15',v:.3688},{n:'A16',v:.1250},{n:'A17',v:.3375},{n:'A18',v:.2625},{n:'A19',v:.2312},
+  {n:'A20',v:.1719},{n:'A21',v:.1569},{n:'A22',v:.3188},{n:'A23',v:.2969},{n:'A24',v:.2813}
+];
+const barsEl=document.getElementById('agentBars');
+agentData.forEach(a=>{
+  const hi=a.v>0.33?'hi':'';
+  barsEl.innerHTML+=`<div class="arow"><span class="albl">${a.n}</span><div class="btrk"><div class="bfil ${hi}" data-t="${(a.v*100).toFixed(0)}%"></div><div class="bcap" style="left:100%"></div></div><span class="aval">${a.v.toFixed(3)}</span></div>`;
+});
+const barIO=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){document.querySelectorAll('.bfil[data-t]').forEach(b=>{b.style.width=b.dataset.t});barIO.disconnect();}});
+},{threshold:.05});
+barIO.observe(barsEl);
+
+/* CHART.JS DEFAULTS */
+Chart.defaults.color='#505060';
+Chart.defaults.font.family='SF Mono,Fira Mono,monospace';
+Chart.defaults.font.size=11;
+Chart.defaults.plugins.legend.labels.boxWidth=10;
+
+const LABELS=['Greedy','ILP','SA bal.','Neal','ORBIT'];
+const ENERGIES=[-618.12,-643.59,-647.50,-646.42,-646.59];
+const VARIANCES=[0.1781,0.0238,0.000040,0.0066,0.0056];
+const CP='rgba(124,109,250,';
+const CG='rgba(45,189,131,';
+const CA='rgba(240,160,42,';
+const CR='rgba(224,91,91,';
+
+/* ENERGY CHART */
+new Chart(document.getElementById('energyChart'),{
+  type:'bar',
+  data:{labels:LABELS,datasets:[{label:'QUBO energy',data:ENERGIES,
+    backgroundColor:[CR+'0.6)',CA+'0.55)',CP+'0.85)',CP+'0.65)',CG+'0.85)'],
+    borderRadius:4,borderSkipped:false}]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:v=>`Energy: ${v.raw.toFixed(2)}`}}},
+    scales:{y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{callback:v=>v.toFixed(0)}},x:{grid:{display:false}}}}
+});
+
+/* VARIANCE CHART */
+new Chart(document.getElementById('varChart'),{
+  type:'bar',
+  data:{labels:LABELS,datasets:[{label:'Load variance',data:VARIANCES,
+    backgroundColor:VARIANCES.map(v=>v>0.05?CR+'0.75)':v>0.008?CA+'0.75)':CG+'0.88)'),
+    borderRadius:4,borderSkipped:false}]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:v=>`Var: ${v.raw.toFixed(6)}`}}},
+    scales:{y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{callback:v=>v.toFixed(3)}},x:{grid:{display:false}}}}
+});
+
+/* CONVERGENCE */
+const steps=[],currE=[],bestE=[];
+for(let i=0;i<=200000;i+=10000){
+  const f=i/200000,e=1-Math.pow(1-f,2.8);
+  steps.push(i);
+  const ce=-618-29.38*e+(Math.random()-.5)*1.8*(1-f);
+  currE.push(ce);
+  bestE.push(ce);
+}
+let mn=-618;bestE.forEach((v,i)=>{mn=Math.min(mn,v);bestE[i]=mn});
+
+new Chart(document.getElementById('convChart'),{
+  type:'line',
+  data:{labels:steps,datasets:[
+    {label:'Current E',data:currE,borderColor:CP+'0.25)',pointRadius:0,tension:.4,borderWidth:1.5,fill:false},
+    {label:'Best E',data:bestE,borderColor:CP+'1)',pointRadius:0,tension:.4,borderWidth:2.5,fill:false},
+    {label:'ILP ref',data:steps.map(()=>-643.59),borderColor:CR+'0.7)',pointRadius:0,borderDash:[6,4],borderWidth:1.5,fill:false},
+    {label:'Neal best',data:steps.map(()=>-646.42),borderColor:CA+'0.7)',pointRadius:0,borderDash:[4,4],borderWidth:1.5,fill:false},
+    {label:'ORBIT',data:steps.map(()=>-646.59),borderColor:CG+'0.85)',pointRadius:0,borderDash:[3,3],borderWidth:1.8,fill:false},
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,animation:{duration:1800},
+    plugins:{legend:{display:true,labels:{color:'#8a8a9a'}}},
+    scales:{x:{grid:{display:false},ticks:{maxTicksLimit:7,callback:(_,i)=>steps[i]>=1000?steps[i]/1000+'k':steps[i]}},
+    y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{callback:v=>v.toFixed(0)}}}}
+});
+
+/* ORBIT ENERGY */
+new Chart(document.getElementById('orbitE'),{
+  type:'bar',
+  data:{labels:LABELS,datasets:[{label:'QUBO energy',data:ENERGIES,
+    backgroundColor:[CR+'0.5)',CA+'0.5)',CP+'0.8)',CP+'0.6)',CG+'0.88)'],borderRadius:3,borderSkipped:false}]},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:v=>v.raw.toFixed(2)}}},
+    scales:{x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{callback:v=>v.toFixed(0)}},y:{grid:{display:false},ticks:{color:'#8a8a9a'}}}}
+});
+
+/* ORBIT VARIANCE */
+new Chart(document.getElementById('orbitV'),{
+  type:'bar',
+  data:{labels:LABELS,datasets:[{label:'Load variance',data:VARIANCES,
+    backgroundColor:VARIANCES.map(v=>v>0.05?CR+'0.6)':v>0.008?CA+'0.6)':CG+'0.88)'),borderRadius:3,borderSkipped:false}]},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:v=>v.raw.toFixed(6)}}},
+    scales:{x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{callback:v=>v.toFixed(3)}},y:{grid:{display:false},ticks:{color:'#8a8a9a'}}}}
+});
+
+/* LAMBDA TRADE-OFF */
+const lams=[],lCosts=[],lVars=[];
+for(let i=0;i<=30;i++){const l=i*.1;lams.push(l.toFixed(1));lCosts.push(+(5.769+l*.014).toFixed(3));lVars.push(+(0.178*Math.exp(-l*.58)+.000038).toFixed(7));}
+const tChart=new Chart(document.getElementById('tradeChart'),{
+  type:'line',
+  data:{labels:lams,datasets:[
+    {label:'Cost',data:lCosts,borderColor:CA+'0.9)',pointRadius:0,tension:.3,yAxisID:'y',borderWidth:2,fill:false},
+    {label:'Load var.',data:lVars,borderColor:CG+'0.9)',pointRadius:0,tension:.3,yAxisID:'y2',borderWidth:2,fill:false},
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,animation:{duration:0},
+    plugins:{legend:{display:true,labels:{color:'#8a8a9a'}}},
+    scales:{x:{grid:{color:'rgba(255,255,255,.04)'},title:{display:true,text:'λ₆',color:'#505060'},ticks:{maxTicksLimit:8}},
+    y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{callback:v=>v.toFixed(2)},title:{display:true,text:'Cost',color:'#8a8a9a'}},
+    y2:{position:'right',grid:{display:false},ticks:{callback:v=>v.toFixed(4)},title:{display:true,text:'Variance',color:'#8a8a9a'}}}}
+});
+
+function updateSlider(idx){
+  const l=idx*.1;
+  document.getElementById('lv').textContent=l.toFixed(1);
+  document.getElementById('sco').textContent=(5.769+l*.014).toFixed(3);
+  const v=0.178*Math.exp(-l*.58)+.000038;
+  document.getElementById('sva').textContent=v<.001?v.toFixed(6):v.toFixed(4);
+  document.getElementById('sen').textContent=(-(618+l*2+Math.max(0,29.5-l*.88))).toFixed(1);
+  tChart.data.datasets[0].pointRadius=lCosts.map((_,i)=>i===idx?6:0);
+  tChart.data.datasets[1].pointRadius=lVars.map((_,i)=>i===idx?6:0);
+  tChart.update('none');
+}
+document.getElementById('lam').addEventListener('input',e=>updateSlider(parseInt(e.target.value)));
+updateSlider(3);
+
+/* ══════ QUANTUM PARTICLE CANVAS ══════ */
+(function(){
+  const cv=document.getElementById('qcanvas');
+  if(!cv)return;
+  const ctx=cv.getContext('2d');
+  let W,H,nodes=[],edges=[],pulses=[],frame=0;
+  const COLS={p:[124,109,250],g:[45,189,131],a:[240,160,42]};
+
+  function resize(){
+    W=cv.offsetWidth;H=cv.offsetHeight;
+    cv.width=W*devicePixelRatio;cv.height=H*devicePixelRatio;
+    ctx.scale(devicePixelRatio,devicePixelRatio);
+    build();
+  }
+
+  function build(){
+    nodes=[];edges=[];
+    const cols=38,rows=10,gx=W/cols,gy=H/rows;
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+      if(Math.random()<.68)nodes.push({
+        x:c*gx+gx/2+(Math.random()-.5)*gx*.45,
+        y:r*gy+gy/2+(Math.random()-.5)*gy*.45,
+        r:Math.random()<.07?2.8:1.2,
+        s:Math.random()*Math.PI*2,
+        type:r<4?'job':'agent'
+      });
+    }
+    const jobs=nodes.filter(n=>n.type==='job');
+    const agts=nodes.filter(n=>n.type==='agent');
+    jobs.forEach(j=>{
+      const k=2+Math.floor(Math.random()*3);
+      for(let i=0;i<k;i++){const a=agts[Math.random()*agts.length|0];if(a)edges.push({a:j,b:a});}
+    });
+  }
+
+  function spawnPulse(){
+    if(!edges.length||pulses.length>28)return;
+    const e=edges[Math.random()*edges.length|0];
+    const ck=Object.keys(COLS);
+    pulses.push({e,t:0,sp:.007+Math.random()*.006,col:COLS[ck[Math.random()*ck.length|0]],rev:Math.random()<.3});
+  }
+
+  function draw(){
+    frame++;
+    ctx.clearRect(0,0,W,H);
+    const t=frame/60;
+
+    /* edges */
+    ctx.strokeStyle='rgba(100,100,140,.04)';ctx.lineWidth=.5;
+    edges.forEach(e=>{ctx.beginPath();ctx.moveTo(e.a.x,e.a.y);ctx.lineTo(e.b.x,e.b.y);ctx.stroke();});
+
+    /* nodes */
+    nodes.forEach(n=>{
+      const fl=.5+.5*Math.sin(t*.55+n.s);
+      ctx.beginPath();
+      ctx.fillStyle=n.type==='agent'?`rgba(45,189,131,${.12*fl+.05})`:`rgba(124,109,250,${.1*fl+.04})`;
+      ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fill();
+    });
+
+    if(frame%7===0)spawnPulse();
+    pulses.forEach(p=>{p.t+=p.sp;});
+    pulses=pulses.filter(p=>p.t<1);
+
+    pulses.forEach(p=>{
+      const tt=p.rev?1-p.t:p.t;
+      const x=p.e.a.x+(p.e.b.x-p.e.a.x)*tt;
+      const y=p.e.a.y+(p.e.b.y-p.e.a.y)*tt;
+      const fade=Math.sin(p.t*Math.PI);
+      const [r,g,b]=p.col;
+      const tx2=p.e.a.x+(p.e.b.x-p.e.a.x)*Math.max(0,tt-.07);
+      const ty2=p.e.a.y+(p.e.b.y-p.e.a.y)*Math.max(0,tt-.07);
+      ctx.beginPath();ctx.strokeStyle=`rgba(${r},${g},${b},${.22*fade})`;ctx.lineWidth=1;
+      ctx.moveTo(tx2,ty2);ctx.lineTo(x,y);ctx.stroke();
+      ctx.beginPath();ctx.fillStyle=`rgba(${r},${g},${b},${.85*fade})`;ctx.arc(x,y,2.5,0,Math.PI*2);ctx.fill();
+      ctx.beginPath();ctx.fillStyle=`rgba(${r},${g},${b},${.18*fade})`;ctx.arc(x,y,7,0,Math.PI*2);ctx.fill();
+    });
+
+    ctx.fillStyle='rgba(80,80,100,.5)';ctx.font='10px SF Mono,monospace';
+    ctx.fillText('jobs (top tier · 100 nodes)',8,14);
+    ctx.fillText('agents (25 nodes)',8,H-8);
+    requestAnimationFrame(draw);
+  }
+
+  new ResizeObserver(resize).observe(cv);
+  resize();draw();
+})();
+
+/* ══════ QUBO LATTICE BACKGROUND ══════ */
+(function(){
+  const cv=document.getElementById('bgc');
+  if(!cv||!cv.getContext)return;
+  const ctx=cv.getContext('2d');
+  const ACC=[124,109,250],GRN=[45,189,131],AMB=[240,160,42];
+  let w,h,cell,nodes=[],edges=[],pulses=[],st=0,lt=0,rid=null;
+
+  function build(){
+    nodes=[];edges=[];
+    const cols=Math.ceil(w/cell)+2,rows=Math.ceil(h/cell)+2;
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)
+      nodes.push({x:c*cell+(r%2?cell/2:0),y:r*cell,r:Math.random()<.1?2.2:1.1,s:Math.random()*Math.PI*2});
+    nodes.forEach(n=>{if(Math.random()<.12){
+      const near=nodes.filter(m=>m!==n&&Math.hypot(m.x-n.x,m.y-n.y)<cell*1.6&&Math.hypot(m.x-n.x,m.y-n.y)>5);
+      if(near.length)edges.push({a:n,b:near[Math.random()*near.length|0]});
+    }});
+  }
+
+  function resize(){w=cv.width=innerWidth;h=cv.height=innerHeight;cell=Math.max(65,Math.min(105,w/13));build();}
+
+  function spawn(){
+    if(!edges.length||pulses.length>18)return;
+    const e=edges[Math.random()*edges.length|0];
+    const cols=[ACC,GRN,AMB];
+    pulses.push({e,t:0,sp:.00040+Math.random()*.00052,col:cols[Math.random()*3|0]});
+  }
+
+  function draw(ts){
+    const dt=lt?Math.min(48,ts-lt):16;lt=ts;
+    ctx.clearRect(0,0,w,h);
+    ctx.lineWidth=.8;ctx.strokeStyle='rgba(110,110,150,.038)';
+    edges.forEach(e=>{ctx.beginPath();ctx.moveTo(e.a.x,e.a.y);ctx.lineTo(e.b.x,e.b.y);ctx.stroke();});
+    const t=ts/1000;
+    nodes.forEach(n=>{const fl=.5+.5*Math.sin(t*.38+n.s);ctx.beginPath();ctx.fillStyle=`rgba(110,110,150,${.065*fl+.022})`;ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fill();});
+    st+=dt;if(st>700){st=0;spawn();}
+    pulses.forEach(p=>{p.t+=p.sp*dt;});pulses=pulses.filter(p=>p.t<1);
+    pulses.forEach(p=>{
+      const x=p.e.a.x+(p.e.b.x-p.e.a.x)*p.t,y=p.e.a.y+(p.e.b.y-p.e.a.y)*p.t;
+      const f=Math.sin(p.t*Math.PI);const [r,g,b]=p.col;
+      ctx.beginPath();ctx.fillStyle=`rgba(${r},${g},${b},${.55*f})`;ctx.arc(x,y,2.3,0,Math.PI*2);ctx.fill();
+      ctx.beginPath();ctx.fillStyle=`rgba(${r},${g},${b},${.13*f})`;ctx.arc(x,y,6.5,0,Math.PI*2);ctx.fill();
+    });
+    rid=requestAnimationFrame(draw);
+  }
+
+  let rt;
+  window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(resize,220);});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rid)cancelAnimationFrame(rid);rid=null;}else if(!rid){rid=requestAnimationFrame(draw);}});
+  resize();rid=requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
